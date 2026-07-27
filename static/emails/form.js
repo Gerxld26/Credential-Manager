@@ -2,7 +2,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const categoryField = document.getElementById("id_category");
     const emailTypeField = document.getElementById("id_email_type");
     const ownerGroup = document.querySelector(".field-owner");
-    const areaGroup = document.querySelector(".field-area");
     const responsibleGroup = document.querySelector(".field-responsible");
     const popGroup = document.querySelectorAll(".field-pop");
     const exchangeGroup = document.querySelectorAll(".field-exchange");
@@ -10,7 +9,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function toggleCategory() {
         const isPersonal = categoryField.value === "PERSONAL";
         ownerGroup.style.display = isPersonal ? "" : "none";
-        areaGroup.style.display = isPersonal ? "none" : "";
         responsibleGroup.style.display = isPersonal ? "none" : "";
     }
 

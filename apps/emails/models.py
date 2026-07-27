@@ -22,6 +22,7 @@ class EmailAccount(models.Model):
     class Category(models.TextChoices):
         PERSONAL = "PERSONAL", "Personal"
         GENERIC = "GENERIC", "Generico"
+        UNKNOWN = "UNKNOWN", "Sin clasificar"
 
     class EmailType(models.TextChoices):
         POP = "POP", "POP (Zimbra)"
@@ -37,7 +38,7 @@ class EmailAccount(models.Model):
     email = models.EmailField(unique=True)
     password = EncryptedCharField()
     category = models.CharField(max_length=20, choices=Category.choices)
-    email_type = models.CharField(max_length=20, choices=EmailType.choices)
+    email_type = models.CharField(max_length=20, choices=EmailType.choices, null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     observations = models.TextField(blank=True)
     owner = models.ForeignKey(
@@ -75,8 +76,6 @@ class EmailAccount(models.Model):
                 raise ValidationError("Un correo generico debe tener un area asignada.")
             if self.owner_id:
                 raise ValidationError("Un correo generico no debe tener una persona como dueno directo.")
-            if not self.responsible_person_id:
-                raise ValidationError("Un correo generico debe tener un encargado asignado.")
 
     @property
     def effective_area(self):

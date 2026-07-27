@@ -1,64 +1,65 @@
 from django import forms
 
 from apps.emails.models import EmailAccount
-from apps.organization.models import Persona
+from apps.organization.models import Area, Persona
 
 
-class EmailAccountForm(forms.ModelForm):
+class EmailAccountForm(forms.Form):
+    email = forms.EmailField(label="Correo", widget=forms.EmailInput(attrs={"class": "form-control"}))
+    password = forms.CharField(
+        label="Contrasena",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}, render_value=True),
+    )
+    category = forms.ChoiceField(
+        label="Categoria",
+        choices=EmailAccount.Category.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_category"}),
+    )
+    email_type = forms.ChoiceField(
+        label="Tipo de correo",
+        choices=EmailAccount.EmailType.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_email_type"}),
+    )
+    personal_full_name = forms.CharField(
+        label="Nombre del personal",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "list": "personas-datalist"}),
+    )
+    area = forms.ModelChoiceField(
+        label="Area",
+        queryset=Area.objects.filter(status=Area.Status.ACTIVE),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select searchable-select"}),
+    )
+    responsible_person = forms.ModelChoiceField(
+        label="Encargado",
+        queryset=Persona.objects.filter(status=Persona.Status.ACTIVE),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select searchable-select"}),
+    )
+    status = forms.ChoiceField(
+        label="Estado",
+        choices=EmailAccount.Status.choices,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    observations = forms.CharField(
+        label="Observaciones",
+        required=False,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+    )
     capacity_mb = forms.IntegerField(label="Capacidad (MB)", required=False, initial=200)
     sharepoint_enabled = forms.BooleanField(label="SharePoint habilitado", required=False)
     teams_enabled = forms.BooleanField(label="Teams habilitado", required=False)
 
-    class Meta:
-        model = EmailAccount
-        fields = [
-            "email",
-            "password",
-            "category",
-            "owner",
-            "area",
-            "responsible_person",
-            "email_type",
-            "status",
-            "observations",
-        ]
-        widgets = {
-            "email": forms.EmailInput(attrs={"class": "form-control"}),
-            "password": forms.PasswordInput(attrs={"class": "form-control"}, render_value=True),
-            "category": forms.Select(attrs={"class": "form-select", "id": "id_category"}),
-            "owner": forms.Select(attrs={"class": "form-select"}),
-            "area": forms.Select(attrs={"class": "form-select"}),
-            "responsible_person": forms.Select(attrs={"class": "form-select"}),
-            "email_type": forms.Select(attrs={"class": "form-select", "id": "id_email_type"}),
-            "status": forms.Select(attrs={"class": "form-select"}),
-            "observations": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-        }
-        labels = {
-            "email": "Correo",
-            "password": "Contrasena",
-            "category": "Categoria",
-            "owner": "Nombre del personal",
-            "area": "Area",
-            "responsible_person": "Encargado",
-            "email_type": "Tipo de correo",
-            "status": "Estado",
-            "observations": "Observaciones",
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["owner"].queryset = Persona.objects.filter(status=Persona.Status.ACTIVE)
-        self.fields["responsible_person"].queryset = Persona.objects.filter(status=Persona.Status.ACTIVE)
-        self.fields["owner"].required = False
-        self.fields["area"].required = False
-        self.fields["responsible_person"].required = False
-        instance = kwargs.get("instance")
-        if instance and instance.pk:
-            if instance.email_type == EmailAccount.EmailType.POP and hasattr(instance, "pop_detail"):
-                self.fields["capacity_mb"].initial = instance.pop_detail.capacity_mb
-                self.fields["sharepoint_enabled"].initial = instance.pop_detail.sharepoint_enabled
-            elif instance.email_type == EmailAccount.EmailType.EXCHANGE_E1 and hasattr(instance, "exchange_e1_detail"):
-                self.fields["teams_enabled"].initial = instance.exchange_e1_detail.teams_enabled
-                self.fields["sharepoint_enabled"].initial = instance.exchange_e1_detail.sharepoint_enabled
-            elif instance.email_type == EmailAccount.EmailType.EXCHANGE_E3 and hasattr(instance, "exchange_e3_detail"):
-                self.fields["sharepoint_enabled"].initial = instance.exchange_e3_detail.sharepoint_enabled
+    def clean(self):
+        cleaned_data = super().clean()
+        category = cleaned_data.get("category")
+        if category == EmailAccount.Category.PERSONAL:
+            if not cleaned_data.get("personal_full_name", "").strip():
+                self.add_error("personal_full_name", "Debe indicar el nombre del personal.")
+            if not cleaned_data.get("area"):
+                self.add_error("area", "Debe indicar el area del personal.")
+        if category == EmailAccount.Category.GENERIC:
+            if not cleaned_data.get("area"):
+                self.add_error("area", "Un correo generico debe tener un area asignada.")
+        return cleaned_data

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block page_title %}Productos de licencia{% endblock %}
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'licenses:product_create' %}"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.get_status_display }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'licenses:product_edit' product.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No hay productos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a class="btn btn-outline-secondary mt-3" href="{% url 'licenses:list' %}">Volver a Licencias</a>
+{% endblock %}

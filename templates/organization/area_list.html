@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Areas{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'organization:area_create' %}"><i class="bi bi-plus-lg"></i> Nueva area</a>
+
+<form method="get" class="row g-2 mb-2">
+    <div class="col-md-3">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por nombre" value="{{ search }}">
+    </div>
+    <div class="col-md-2">
+        <select name="sede" class="form-select">
+            <option value="">Todas las sedes</option>
+            {% for sede in sedes %}
+            <option value="{{ sede.id }}" {% if selected_sede == sede.id|stringformat:"s" %}selected{% endif %}>{{ sede.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="parent" class="form-select">
+            <option value="">Todas las areas</option>
+            <option value="root" {% if selected_parent == "root" %}selected{% endif %}>Solo areas principales</option>
+            {% for option in parent_options %}
+            <option value="{{ option.id }}" {% if selected_parent == option.id|stringformat:"s" %}selected{% endif %}>Subdivisiones de {{ option.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select">
+            <option value="">Todos los estados</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search"></i> Filtrar</button>
+    </div>
+</form>
+
+{% if search or selected_sede or selected_status or selected_parent %}
+<a href="{% url 'organization:area_list' %}" class="btn btn-sm btn-outline-secondary mb-3">Limpiar filtros</a>
+{% endif %}
+
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Area padre</th>
+            <th>Sede</th>
+            <th>TI</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        {% with area=row.area %}
+        <tr data-area-id="{{ area.id }}" data-parent-id="{{ area.parent_id|default_if_none:'' }}"
+            style="transition: opacity 0.15s ease;{% if is_default_view and row.is_child %} display:none; opacity:0;{% endif %}">
+            <td>
+                {% if row.is_child %}<span class="text-muted">↳ </span>{% endif %}
+                {{ area.name }}
+                {% if row.children_count %}
+                <button type="button" class="area-toggle" data-area-id="{{ area.id }}"
+                    aria-expanded="{% if is_default_view %}false{% else %}true{% endif %}"
+                    style="border:none;background:transparent;padding:0;margin-left:0.35rem;cursor:pointer;color:#2a78d6;">
+                    <i class="bi {% if is_default_view %}bi-chevron-right{% else %}bi-chevron-down{% endif %}"></i>
+                    <span class="text-muted small">({{ row.children_count }})</span>
+                </button>
+                {% endif %}
+            </td>
+            <td>{{ area.parent.name|default:"-" }}</td>
+            <td>{{ area.sede.name }}</td>
+            <td>{{ area.is_it_support_area|yesno:"Si,No" }}</td>
+            <td>{{ area.get_status_display }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'organization:area_edit' area.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr><td colspan="6">No hay areas que coincidan con los filtros.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Pagina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'organization/area_list.js' %}"></script>
+{% endblock %}

@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from simple_history.models import HistoricalRecords
 
@@ -30,6 +31,9 @@ class Area(models.Model):
 
     sede = models.ForeignKey(Sede, on_delete=models.PROTECT, related_name="areas")
     name = models.CharField(max_length=150)
+    parent = models.ForeignKey(
+        "self", on_delete=models.PROTECT, related_name="sub_areas", null=True, blank=True
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     is_it_support_area = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -40,12 +44,20 @@ class Area(models.Model):
     class Meta:
         verbose_name = "Area"
         verbose_name_plural = "Areas"
+        ordering = ["name"]
         constraints = [
             models.UniqueConstraint(fields=["sede", "name"], name="unique_area_name_per_sede"),
         ]
 
     def __str__(self):
         return f"{self.name} ({self.sede.name})"
+
+    def clean(self):
+        super().clean()
+        if self.parent_id and self.parent_id == self.pk:
+            raise ValidationError({"parent": "Un area no puede ser su propia area padre."})
+        if self.parent_id and self.parent.parent_id:
+            raise ValidationError({"parent": "No se permite mas de un nivel de subdivision (el area padre elegida ya es, a su vez, una subdivision)."})
 
 
 class Persona(models.Model):
@@ -66,6 +78,7 @@ class Persona(models.Model):
     class Meta:
         verbose_name = "Persona"
         verbose_name_plural = "Personas"
+        ordering = ["full_name"]
 
     def __str__(self):
         return self.full_name

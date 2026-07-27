@@ -37,6 +37,10 @@
                     class="sidebar-link{% if request.resolver_match.namespace == 'accounts' %} active{% endif %}">
                     <i class="bi bi-people"></i> Usuarios
                 </a>
+                <a href="{% url 'organization:area_list' %}"
+                    class="sidebar-link{% if request.resolver_match.namespace == 'organization' %} active{% endif %}">
+                    <i class="bi bi-diagram-3"></i> Areas
+                </a>
                 {% endif %}
             </nav>
         </aside>

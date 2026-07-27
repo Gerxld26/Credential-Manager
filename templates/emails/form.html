@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-
 {% block page_title %}{% if account %}Editar correo{% else %}Nueva cuenta de correo{% endif %}{% endblock %}
-
 {% block content %}
 <form method="post" novalidate>
     {% csrf_token %}
@@ -10,30 +8,44 @@
         <div class="col-md-6">
             <label class="form-label">Correo</label>
             {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">Contrasena</label>
             {{ form.password }}
+            {% if form.password.errors %}<div class="text-danger small">{{ form.password.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">Categoria</label>
             {{ form.category }}
+            {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">Tipo de correo</label>
             {{ form.email_type }}
+            {% if form.email_type.errors %}<div class="text-danger small">{{ form.email_type.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6 field-owner">
             <label class="form-label">Nombre del personal</label>
-            {{ form.owner }}
+            {{ form.personal_full_name }}
+            {% if form.personal_full_name.errors %}<div class="text-danger small">{{ form.personal_full_name.errors }}
+            </div>{% endif %}
+            <datalist id="personas-datalist">
+                {% for persona in personas %}
+                <option value="{{ persona.full_name }}"></option>
+                {% endfor %}
+            </datalist>
         </div>
-        <div class="col-md-6 field-area">
+        <div class="col-md-6">
             <label class="form-label">Area</label>
             {{ form.area }}
+            {% if form.area.errors %}<div class="text-danger small">{{ form.area.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6 field-responsible">
             <label class="form-label">Encargado</label>
             {{ form.responsible_person }}
+            {% if form.responsible_person.errors %}<div class="text-danger small">{{ form.responsible_person.errors }}
+            </div>{% endif %}
         </div>
         <div class="col-md-3 field-pop">
             <label class="form-label">Capacidad (MB)</label>
@@ -56,10 +68,47 @@
             {{ form.observations }}
         </div>
     </div>
+
+    {% if account %}
+    <hr>
+    <label class="form-label">Equipos asignados</label>
+    <div class="row g-2 mb-2">
+        <div class="col-md-8">
+            <input type="text" id="email_host_search" class="form-control form-control-sm"
+                placeholder="Buscar equipo por nombre...">
+        </div>
+        {% if area_filter_needed %}
+        <div class="col-md-4">
+            <select id="email_host_area_filter" class="form-select form-select-sm">
+                <option value="">Todas las areas</option>
+                {% for area in host_areas %}
+                <option value="{{ area.id }}">{{ area.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+    </div>
+    <div style="max-height: 220px; overflow-y: auto;" class="border rounded p-2 mb-3" id="email_host_checklist">
+        {% for host in available_hosts %}
+        <div class="form-check email-host-check-row" data-area-id="{{ host.area_id }}">
+            <input class="form-check-input" type="checkbox" name="hosts" value="{{ host.id }}"
+                id="email_host_{{ host.id }}" {% if host.id in assigned_ids %}checked{% endif %}>
+            <label class="form-check-label" for="email_host_{{ host.id }}">
+                {{ host.hostname }}{% if host.user %} ({{ host.user }}){% endif %}
+            </label>
+        </div>
+        {% empty %}
+        <p class="text-muted small mb-0">No hay equipos disponibles para asignar a este correo.</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}<div class="text-danger small mt-2">{{ form.non_field_errors}}</div>{% endif %}
     <button type="submit" class="btn btn-brand mt-3">Guardar</button>
 </form>
 {% endblock %}
-
 {% block scripts %}
 <script src="{% static 'emails/form.js' %}"></script>
+<script src="{% static 'emails/host_assign.js' %}"></script>
+<script src="{% static 'common/select_search.js' %}"></script>
 {% endblock %}

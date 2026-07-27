@@ -1,37 +1,76 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block page_title %}Licencias{% endblock %}
-
 {% block content %}
-<a class="btn btn-brand mb-3" href="{% url 'licenses:create' %}"><i class="bi bi-plus-lg"></i> Nueva licencia</a>
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-brand" href="{% url 'licenses:create' %}"><i class="bi bi-plus-lg"></i>Nueva licencia</a>
+    {% if user.role == "SUPERADMIN" %}
+    <a class="btn btn-outline-secondary" href="{% url 'licenses:product_list' %}"><i class="bibi-box-seam"></i> Gestionar productos</a>
+    {% endif %}
+</div>
 <table class="table-clean">
     <thead>
         <tr>
-            <th>Correo licenciado</th>
+            <th>Correo de la licencia</th>
+            <th>Producto</th>
             <th>Area</th>
-            <th>Tipo</th>
+            <th>Equipos asignados</th>
             <th>Estado</th>
             <th>Vence</th>
             <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
-        {% for license in licenses %}
+        {% for license in page_obj %}
         <tr>
             <td>{{ license.licensed_email }}</td>
+            <td>{{ license.product.name|default:"-" }}</td>
             <td>{{ license.area }}</td>
-            <td>{{ license.get_license_type_display }}</td>
-            <td>{{ license.get_status_display }}</td>
-            <td>{{ license.expiration_date }}</td>
             <td>
+                {% with hosts=license.current_hosts.all limit=license.effective_device_limit %}
+                <details>
+                    <summary class="{% if limit and hosts|length > limit %}text-danger fw-bold{% endif %}" style="cursor: pointer;">
+                        {{ hosts|length }}{% if limit %}/{{ limit }}{% endif %} equipos
+                        {% if limit and hosts|length > limit %}&mdash; limite excedido{% endif %}
+                    </summary>
+                    <div class="small text-muted mt-1">
+                        {% for host in hosts %}{{ host.hostname }}{% if not forloop.last %}, {% endif %}{% empty %}Sin equipos asignados{% endfor %}
+                    </div>
+                </details>
+                {% endwith %}
+            </td>
+            <td>{{ license.get_status_display }}</td>
+            <td>{{ license.expiration_date|default:"-" }}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary copy-email" data-email="{{ license.licensed_email }}">
+                    <i class="bi bi-clipboard"></i> Correo
+                </button>
+                <button class="btn btn-sm btn-outline-secondary reveal-password"
+                    data-url="{% url 'licenses:reveal_password' license.id %}">
+                    <i class="bi bi-key"></i> Contrasena
+                </button>
                 <a class="btn btn-sm btn-outline-secondary" href="{% url 'licenses:edit' license.id %}">
                     <i class="bi bi-pencil"></i> Editar
                 </a>
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6">No tiene licencias visibles.</td></tr>
+        <tr><td colspan="7">No tiene licencias visibles.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Pagina {{ page_obj.number }} de{{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+<script src="{% static 'licenses/list.js' %}"></script>
 {% endblock %}

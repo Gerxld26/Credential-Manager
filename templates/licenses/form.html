@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block page_title %}{{ title }}{% endblock %}
-
 {% block content %}
+{% if user.role == "SUPERADMIN" %}
+<a href="{% url 'licenses:product_list' %}" class="d-inline-block mb-2 small">¿Falta un producto en la lista? Gestionar productos</a>
+{% endif %}
 <div class="card" style="max-width: 32rem;">
     <div class="card-body">
         <form method="post">
@@ -16,9 +18,32 @@
                 {% endif %}
             </div>
             {% endfor %}
+
+            {% if license %}
+            <hr>
+            <label class="form-label">Equipos asignados</label>
+            <input type="text" id="host_search" class="form-control form-control-sm mb-2"
+                   placeholder="Buscar equipo por nombre...">
+            <div style="max-height: 220px; overflow-y: auto;" class="border rounded p-2 mb-3" id="host_checklist">
+                {% for host in available_hosts %}
+                <div class="form-check host-check-row">
+                    <input class="form-check-input" type="checkbox" name="hosts" value="{{ host.id }}"
+                           id="host_{{ host.id }}" {% if host.id in assigned_ids %}checked{% endif %}>
+                    <label class="form-check-label" for="host_{{ host.id }}">
+                        {{ host.hostname }}{% if host.user %} ({{ host.user }}){% endif %}
+                    </label>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No hay equipos en el area de esta licencia.</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
             <button class="btn btn-brand" type="submit"><i class="bi bi-check-lg"></i> Guardar</button>
             <a class="btn btn-outline-secondary" href="{% url 'licenses:list' %}">Cancelar</a>
         </form>
     </div>
 </div>
+<script src="{% static 'licenses/form.js' %}"></script>
+<script src="{% static 'common/select_search.js' %}"></script>
 {% endblock %}

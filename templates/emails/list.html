@@ -5,10 +5,57 @@
 
 {% block content %}
 <a class="btn btn-brand mb-3" href="{% url 'emails:create' %}"><i class="bi bi-plus-lg"></i> Nueva cuenta de correo</a>
+
+{% if pending_count %}
+<div class="alert alert-warning d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-triangle"></i>
+    <span>Tienes {{ pending_count }} correos importados pendientes de clasificar.</span>
+    <a class="btn btn-sm btn-outline-secondary ms-auto" href="?category=UNKNOWN">Verlos</a>
+</div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-2">
+    <div class="col-md-3">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por correo" value="{{ search }}">
+    </div>
+    <div class="col-md-2">
+        <select name="area" class="form-select">
+            <option value="">Todas las areas</option>
+            {% for area in areas %}
+            <option value="{{ area.id }}" {% if selected_area == area.id|stringformat:"s" %}selected{% endif %}>{{ area.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="category" class="form-select">
+            <option value="">Todas las categorias</option>
+            {% for value, label in category_choices %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select">
+            <option value="">Todos los estados</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-search"></i> Filtrar</button>
+    </div>
+</form>
+
+{% if search or selected_area or selected_status or selected_category %}
+<a href="{% url 'emails:list' %}" class="btn btn-sm btn-outline-secondary mb-3">Limpiar filtros</a>
+{% endif %}
+
 <table class="table-clean">
     <thead>
         <tr>
             <th>Correo</th>
+            <th>Categoria</th>
             <th>Tipo</th>
             <th>Area</th>
             <th>Encargado</th>
@@ -18,10 +65,11 @@
         </tr>
     </thead>
     <tbody>
-        {% for row in rows %}
+        {% for row in page_obj %}
         <tr>
             <td>{{ row.account.email }}</td>
-            <td>{{ row.account.get_email_type_display }}</td>
+            <td>{{ row.account.get_category_display }}</td>
+            <td>{{ row.account.get_email_type_display|default:"-" }}</td>
             <td>{{ row.area|default:"-" }}</td>
             <td>{{ row.account.responsible_person.full_name|default:"-" }}</td>
             <td>{{ row.equipment_count }}</td>
@@ -40,7 +88,7 @@
                 <a class="btn btn-sm btn-outline-primary" href="{{ zimbra_url }}" target="_blank">
                     <i class="bi bi-box-arrow-up-right"></i> Zimbra
                 </a>
-                {% else %}
+                {% elif row.account.email_type %}
                 <a class="btn btn-sm btn-outline-primary" href="{{ exchange_url }}" target="_blank">
                     <i class="bi bi-box-arrow-up-right"></i> Exchange
                 </a>
@@ -55,11 +103,31 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="7">No tiene correos visibles.</td>
+            <td colspan="8">
+                {% if has_any_accounts %}
+                No hay correos que coincidan con los filtros aplicados.
+                {% else %}
+                No tiene correos visibles.
+                {% endif %}
+            </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Pagina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

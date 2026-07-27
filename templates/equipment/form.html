@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block page_title %}{% if host %}Editar equipo{% else %}Nuevo equipo{% endif %}{% endblock %}
-
 {% block content %}
 <form method="post" novalidate>
     {% csrf_token %}
@@ -9,6 +8,7 @@
         <div class="col-md-6">
             <label class="form-label">Nombre del equipo</label>
             {{ form.hostname }}
+            {% if form.hostname.errors %}<div class="text-danger small">{{ form.hostname.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">Nombre del personal</label>
@@ -17,14 +17,11 @@
         <div class="col-md-6">
             <label class="form-label">Area</label>
             {{ form.area }}
+            {% if form.area.errors %}<div class="text-danger small">{{ form.area.errors }}</div>{% endif %}
         </div>
         <div class="col-md-6">
             <label class="form-label">Licencia asignada</label>
             {{ form.current_license }}
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">Correo configurado</label>
-            {{ form.email_account }}
         </div>
         <div class="col-md-6">
             <label class="form-label">Estado</label>
@@ -37,4 +34,5 @@
     </div>
     <button type="submit" class="btn btn-brand mt-3">Guardar</button>
 </form>
+<script src="{% static 'common/select_search.js' %}"></script>
 {% endblock %}

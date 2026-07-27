@@ -15,8 +15,8 @@ class Host(models.Model):
     hostname = models.CharField(max_length=100, unique=True)
     user = models.CharField(max_length=150, blank=True)
     area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="hosts")
-    current_license = models.OneToOneField(
-        License, on_delete=models.PROTECT, related_name="current_host", null=True, blank=True
+    current_license = models.ForeignKey(
+        License, on_delete=models.PROTECT, related_name="current_hosts", null=True, blank=True
     )
     email_account = models.ForeignKey(
         EmailAccount, on_delete=models.PROTECT, related_name="hosts", null=True, blank=True
