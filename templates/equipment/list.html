@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block page_title %}Equipos{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'equipment:create' %}"><i class="bi bi-plus-lg"></i> Nuevo equipo</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Equipo</th>
+            <th>Personal</th>
+            <th>Area</th>
+            <th>Licencia</th>
+            <th>Correo configurado</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for host in hosts %}
+        <tr>
+            <td>{{ host.hostname }}</td>
+            <td>{{ host.user|default:"-" }}</td>
+            <td>{{ host.area }}</td>
+            <td>{{ host.current_license.licensed_email|default:"-" }}</td>
+            <td>{{ host.email_account.email|default:"-" }}</td>
+            <td>{{ host.get_status_display }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'equipment:edit' host.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No tiene equipos visibles.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block page_title %}{% if host %}Editar equipo{% else %}Nuevo equipo{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Nombre del equipo</label>
+            {{ form.hostname }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Nombre del personal</label>
+            {{ form.user }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Area</label>
+            {{ form.area }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Licencia asignada</label>
+            {{ form.current_license }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Correo configurado</label>
+            {{ form.email_account }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Estado</label>
+            {{ form.status }}
+        </div>
+        <div class="col-12">
+            <label class="form-label">Observaciones</label>
+            {{ form.observations }}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-brand mt-3">Guardar</button>
+</form>
+{% endblock %}

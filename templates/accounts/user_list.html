@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block page_title %}Usuarios del sistema{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg"></i> Nuevo usuario</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Acceso a todas las areas</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user_obj in users %}
+        <tr>
+            <td>{{ user_obj.username }}</td>
+            <td>{{ user_obj.get_role_display }}</td>
+            <td>{{ user_obj.has_all_areas_access|yesno:"Si,No" }}</td>
+            <td>{{ user_obj.get_status_display }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_edit' user_obj.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:permission_list' user_obj.id %}">
+                    <i class="bi bi-shield-lock"></i> Permisos
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hay usuarios registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

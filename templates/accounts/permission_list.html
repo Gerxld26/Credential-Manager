@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block page_title %}Permisos de {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'accounts:permission_create' target_user.id %}"><i class="bi bi-plus-lg"></i> Nuevo permiso</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Area</th>
+            <th>Ver metadatos</th>
+            <th>Ver contrasena</th>
+            <th>Crear</th>
+            <th>Editar</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for permission in permissions %}
+        <tr>
+            <td>{{ permission.area }}</td>
+            <td>{{ permission.can_view_metadata|yesno:"Si,No" }}</td>
+            <td>{{ permission.can_view_password|yesno:"Si,No" }}</td>
+            <td>{{ permission.can_create|yesno:"Si,No" }}</td>
+            <td>{{ permission.can_edit|yesno:"Si,No" }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:permission_edit' target_user.id permission.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Este usuario no tiene permisos por area configurados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Correos{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'emails:create' %}"><i class="bi bi-plus-lg"></i> Nueva cuenta de correo</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Correo</th>
+            <th>Tipo</th>
+            <th>Area</th>
+            <th>Encargado</th>
+            <th>Equipos</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.account.email }}</td>
+            <td>{{ row.account.get_email_type_display }}</td>
+            <td>{{ row.area|default:"-" }}</td>
+            <td>{{ row.account.responsible_person.full_name|default:"-" }}</td>
+            <td>{{ row.equipment_count }}</td>
+            <td>{{ row.account.get_status_display }}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary copy-email" data-email="{{ row.account.email }}">
+                    <i class="bi bi-clipboard"></i> Correo
+                </button>
+                {% if row.can_view_password %}
+                <button class="btn btn-sm btn-outline-secondary reveal-password"
+                    data-url="{% url 'emails:reveal_password' row.account.id %}">
+                    <i class="bi bi-key"></i> Contrasena
+                </button>
+                {% endif %}
+                {% if row.account.email_type == "POP" %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ zimbra_url }}" target="_blank">
+                    <i class="bi bi-box-arrow-up-right"></i> Zimbra
+                </a>
+                {% else %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ exchange_url }}" target="_blank">
+                    <i class="bi bi-box-arrow-up-right"></i> Exchange
+                </a>
+                {% endif %}
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'backups:list' row.account.id %}">
+                    <i class="bi bi-hdd-network"></i> Backups
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'emails:edit' row.account.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No tiene correos visibles.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'emails/list.js' %}"></script>
+{% endblock %}

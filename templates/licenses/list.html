@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block page_title %}Licencias{% endblock %}
+
+{% block content %}
+<a class="btn btn-brand mb-3" href="{% url 'licenses:create' %}"><i class="bi bi-plus-lg"></i> Nueva licencia</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Correo licenciado</th>
+            <th>Area</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>Vence</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for license in licenses %}
+        <tr>
+            <td>{{ license.licensed_email }}</td>
+            <td>{{ license.area }}</td>
+            <td>{{ license.get_license_type_display }}</td>
+            <td>{{ license.get_status_display }}</td>
+            <td>{{ license.expiration_date }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'licenses:edit' license.id %}">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No tiene licencias visibles.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Backups - {{ account.email }}{% endblock %}
+
+{% block content %}
+<a class="btn btn-sm btn-outline-primary mb-3" href="{{ nas_panel_url }}" target="_blank">
+    <i class="bi bi-hdd-network"></i> Abrir panel NAS
+</a>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Ruta NAS</th>
+            <th>Archivo PST</th>
+            <th>Fecha</th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for backup in backups %}
+        <tr>
+            <td>{{ backup.nas_path }}</td>
+            <td>{{ backup.pst_filename }}</td>
+            <td>{{ backup.backup_date }}</td>
+            <td>{{ backup.observations|default:"-" }}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary copy-path" data-path="{{ backup.nas_path }}">
+                    <i class="bi bi-clipboard"></i> Copiar ruta
+                </button>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hay backups registrados para este correo.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'backups/list.js' %}"></script>
+{% endblock %}

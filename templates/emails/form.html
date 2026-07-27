@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}{% if account %}Editar correo{% else %}Nueva cuenta de correo{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Correo</label>
+            {{ form.email }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Contrasena</label>
+            {{ form.password }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Categoria</label>
+            {{ form.category }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Tipo de correo</label>
+            {{ form.email_type }}
+        </div>
+        <div class="col-md-6 field-owner">
+            <label class="form-label">Nombre del personal</label>
+            {{ form.owner }}
+        </div>
+        <div class="col-md-6 field-area">
+            <label class="form-label">Area</label>
+            {{ form.area }}
+        </div>
+        <div class="col-md-6 field-responsible">
+            <label class="form-label">Encargado</label>
+            {{ form.responsible_person }}
+        </div>
+        <div class="col-md-3 field-pop">
+            <label class="form-label">Capacidad (MB)</label>
+            {{ form.capacity_mb }}
+        </div>
+        <div class="col-md-3 field-pop form-check mt-4">
+            {{ form.sharepoint_enabled }}
+            <label class="form-check-label">SharePoint habilitado</label>
+        </div>
+        <div class="col-md-3 field-exchange form-check mt-4">
+            {{ form.teams_enabled }}
+            <label class="form-check-label">Teams habilitado</label>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Estado</label>
+            {{ form.status }}
+        </div>
+        <div class="col-12">
+            <label class="form-label">Observaciones</label>
+            {{ form.observations }}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-brand mt-3">Guardar</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'emails/form.js' %}"></script>
+{% endblock %}

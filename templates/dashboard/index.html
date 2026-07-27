@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block page_title %}Panel General{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-blue"><i class="bi bi-envelope"></i></span>
+        <span class="stat-tile-label">Correos POP</span>
+        <span class="stat-tile-value">{{ total_pop }}</span>
+    </div>
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-blue"><i class="bi bi-envelope"></i></span>
+        <span class="stat-tile-label">Exchange E1</span>
+        <span class="stat-tile-value">{{ total_exchange_e1 }}</span>
+    </div>
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-blue"><i class="bi bi-envelope"></i></span>
+        <span class="stat-tile-label">Exchange E3</span>
+        <span class="stat-tile-value">{{ total_exchange_e3 }}</span>
+    </div>
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-muted"><i class="bi bi-envelope-slash"></i></span>
+        <span class="stat-tile-label">Correos inactivos</span>
+        <span class="stat-tile-value">{{ inactive_emails }}</span>
+    </div>
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-aqua"><i class="bi bi-key"></i></span>
+        <span class="stat-tile-label">Licencias</span>
+        <span class="stat-tile-value">{{ total_licenses }}</span>
+    </div>
+    <div class="stat-tile">
+        <span class="icon-badge bg-accent-violet"><i class="bi bi-pc-display"></i></span>
+        <span class="stat-tile-label">Hosts</span>
+        <span class="stat-tile-value">{{ total_hosts }}</span>
+    </div>
+</div>
+
+<div class="section-title">
+    <span class="icon-badge bg-accent-warning"><i class="bi bi-exclamation-triangle"></i></span>
+    Licencias por vencer (30 dias)
+</div>
+<table class="table-clean">
+    <thead>
+        <tr>
+            <th>Correo</th>
+            <th>Area</th>
+            <th>Vence</th>
+            <th>Dias restantes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for license in expiring_licenses %}
+        <tr>
+            <td>{{ license.licensed_email }}</td>
+            <td>{{ license.area }}</td>
+            <td>{{ license.expiration_date }}</td>
+            <td>{{ license.days_until_expiration }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No hay licencias por vencer en los proximos 30 dias.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="section-title">
+    <span class="icon-badge bg-accent-muted"><i class="bi bi-clock-history"></i></span>
+    Ultimos movimientos
+</div>
+<ul class="movement-list">
+    {% for movement in recent_movements %}
+    <li class="movement-item"><strong>{{ movement.history_date }}</strong> - {{ movement.instance }} ({{ movement.get_history_type_display }})</li>
+    {% empty %}
+    <li class="movement-item">Sin movimientos recientes.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
